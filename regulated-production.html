@@ -174,7 +174,7 @@ const bgmToggle=$('bgmToggle'),bgmVolumeSlider=$('bgmVolume'),bgmVolumeValue=$('
 function setBgmLabel(){ $('bgmLabel').textContent='♪ YouTube BGM：P'+bgmStage }
 function loadYoutubeApi(){if(document.querySelector('script[src="https://www.youtube.com/iframe_api"]'))return;const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag)}
 window.onYouTubeIframeAPIReady=function(){ytPlayer=new YT.Player('ytBgmPlayer',{width:'250',height:'200',videoId:phaseBgmIds[bgmStage],playerVars:{autoplay:0,controls:1,playsinline:1,rel:0},events:{onReady:function(){ytReady=true;ytPlayer.setVolume(Math.round(bgmVolume));if(mode==='play'&&bgmEnabled)ytPlayer.playVideo()},onError:function(){bgmToggle.textContent='♪ YOUTUBE ERROR'}}})};
-function setPhaseBgm(n){bgmStage=Math.max(1,Math.min(5,n));setBgmLabel();if(ytReady&&ytPlayer){ytPlayer.loadVideoById({videoId:phaseBgmIds[bgmStage],startSeconds:0});ytPlayer.setVolume(Math.round(bgmVolume));if(!bgmEnabled)ytPlayer.pauseVideo()}}
+function setPhaseBgm(n){bgmStage=Math.max(1,Math.min(5,n));setBgmLabel();if(ytReady&&ytPlayer){const track={videoId:phaseBgmIds[bgmStage],startSeconds:0};ytPlayer.setVolume(Math.round(bgmVolume));if(bgmEnabled){ytPlayer.loadVideoById(track);ytPlayer.playVideo()}else{ytPlayer.cueVideoById(track);ytPlayer.pauseVideo()}}}
 function playBgm(){if(bgmEnabled&&ytReady&&ytPlayer)ytPlayer.playVideo()}
 function pauseBgm(){if(ytReady&&ytPlayer)ytPlayer.pauseVideo()}
 function syncBgmButton(){bgmToggle.textContent=bgmEnabled?'♪ BGM ON':'♪ BGM OFF'}
