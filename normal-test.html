@@ -94,9 +94,20 @@ body{overflow:hidden}
         loop=eval('('+__zetsuLoopSource+')');
       `;
       doc.body.appendChild(specialDamagePatch);
-      // Keep the clear movie's soundtrack, but prevent the video track from appearing.
+      // Play only the soundtrack from the clear MP4 through an audio element.
       const clearMedia=doc.getElementById('p5ClearSound');
-      if(clearMedia){clearMedia.controls=false;clearMedia.playsInline=true;clearMedia.setAttribute('playsinline','');clearMedia.setAttribute('webkit-playsinline','');clearMedia.disablePictureInPicture=true;clearMedia.style.display='block';clearMedia.style.position='fixed';clearMedia.style.width='1px';clearMedia.style.height='1px';clearMedia.style.opacity='0';clearMedia.style.pointerEvents='none';clearMedia.style.left='-10px';clearMedia.style.top='-10px';}
+      if(clearMedia){
+        const clearAudio=doc.createElement('audio');
+        clearAudio.id='p5ClearAudio';
+        clearAudio.preload='auto';
+        clearAudio.src=clearMedia.currentSrc||clearMedia.src;
+        clearAudio.style.display='none';
+        doc.body.appendChild(clearAudio);
+        clearMedia.pause();
+        clearMedia.removeAttribute('src');
+        clearMedia.load();
+        clearMedia.play=function(){clearAudio.currentTime=0;return clearAudio.play();};
+      }
 
 
 
