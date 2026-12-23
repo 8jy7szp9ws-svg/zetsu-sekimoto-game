@@ -64,16 +64,10 @@ body{overflow:hidden}
       [['lbTouch','LB', 'activateLB'],['burstTouch','バースト','activateBurst'],['mitigationTouch','軽減','activateMitigation']].forEach(([id,label,fn])=>{const b=doc.createElement('button');b.type='button';b.id=id;b.textContent=label;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(typeof view[fn]==='function')view[fn]()});b.addEventListener('contextmenu',e=>e.preventDefault());specials.appendChild(b)});
       const controls=doc.querySelector('.controls');if(controls)controls.insertAdjacentElement('afterend',specials);
       // Replace the legacy shoulder-trigger mapping with configurable standard button indices.
-      view.pollGamepad=function(){
-        if(view.controlMode!=='gamepad'||view.mode!=='play'||!view.navigator?.getGamepads)return;
-        const pads=view.navigator.getGamepads();let pad=null;for(let i=0;i<pads.length;i++){if(pads[i]&&pads[i].connected){pad=pads[i];break}}
-        if(!pad){view.keys.left=false;view.keys.right=false;view.keys.skill1=false;view.keys.skill2=false;view.keys.skill3=false;view.gamepadPrevButtons=[];return}
-        const held=i=>!!pad.buttons[i]?.pressed;const edge=i=>held(i)&&!view.gamepadPrevButtons[i];const axis=pad.axes[0]||0;
-        view.keys.left=axis<-.35||held(14);view.keys.right=axis>.35||held(15);
-        view.keys.skill1=edge(bindings.skill1);view.keys.skill2=edge(bindings.skill2);view.keys.skill3=edge(bindings.skill3);
-        if(edge(bindings.lb))view.activateLB();if(edge(bindings.burst))view.activateBurst();if(edge(bindings.mitigation))view.activateMitigation();
-        view.gamepadPrevButtons=pad.buttons.map(b=>!!b.pressed);
-      };
+      view.__zetsuGetBindings=()=>bindings;
+      const gamepadPatch=doc.createElement('script');
+      gamepadPatch.textContent = "pollGamepad=function(){if(controlMode!=='gamepad'||mode!=='play'||!navigator.getGamepads)return;const pads=navigator.getGamepads();let pad=null;for(let i=0;i<pads.length;i++){if(pads[i]&&pads[i].connected){pad=pads[i];break}}if(!pad){keys.left=false;keys.right=false;keys.skill1=false;keys.skill2=false;keys.skill3=false;gamepadPrevButtons=[];return}const cfg=window.__zetsuGetBindings();const held=i=>!!pad.buttons[i]?.pressed;const edge=i=>held(i)&&!gamepadPrevButtons[i];const axis=pad.axes[0]||0;keys.left=axis<-.35||held(14);keys.right=axis>.35||held(15);keys.skill1=edge(cfg.skill1);keys.skill2=edge(cfg.skill2);keys.skill3=edge(cfg.skill3);if(edge(cfg.lb))activateLB();if(edge(cfg.burst))activateBurst();if(edge(cfg.mitigation))activateMitigation();gamepadPrevButtons=pad.buttons.map(b=>!!b.pressed)};";
+      doc.body.appendChild(gamepadPatch);
 
       doc.documentElement.style.background='#071326';
       const style=doc.createElement('style');
