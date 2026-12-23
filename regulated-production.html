@@ -221,7 +221,7 @@ body{overflow:hidden}
       style.textContent += String.raw`
         /* Keep the clear-count badge away from the title-screen input buttons. */
         .overlay:not(.clear-screen) .crown-display{
-          top:auto!important;right:8px!important;bottom:8px!important;
+          top:8px!important;right:8px!important;bottom:auto!important;left:auto!important;
           transform:none!important;width:auto!important;max-width:112px;
           max-height:44px;flex-direction:row;gap:5px;padding:4px 7px;
           overflow:hidden;
@@ -230,7 +230,7 @@ body{overflow:hidden}
         .overlay:not(.clear-screen) .crown-icons{font-size:14px;flex-wrap:nowrap}
         .overlay:not(.clear-screen) .crown-count{font-size:11px;white-space:nowrap}
         @media(max-width:680px){
-          .overlay:not(.clear-screen) .crown-display{right:5px!important;bottom:5px!important;max-width:100px}
+          .overlay:not(.clear-screen) .crown-display{top:5px!important;right:5px!important;bottom:auto!important;max-width:100px}
         }
       `;
 
