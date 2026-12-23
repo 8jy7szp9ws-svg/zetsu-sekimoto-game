@@ -143,6 +143,26 @@ body{overflow:hidden}
         }
       `;
       doc.head.appendChild(style);
+
+      // iOS Safari can drop pointer events on controls inside an iframe.
+      // Keep the same key-state logic, but provide a native touch-event fallback.
+      const touchControls={left:'left',right:'right',fire:'fire',skill1:'skill1',skill2:'skill2',skill3:'skill3'};
+      Object.entries(touchControls).forEach(([id,key])=>{
+        const button=doc.getElementById(id);
+        if(!button)return;
+        button.style.touchAction='none';
+        button.addEventListener('touchstart',event=>{
+          event.preventDefault();
+          if(doc.defaultView.mode==='title')return;
+          doc.defaultView.keys[key]=true;
+        },{passive:false});
+        const release=event=>{
+          event.preventDefault();
+          if(doc.defaultView.keys)doc.defaultView.keys[key]=false;
+        };
+        button.addEventListener('touchend',release,{passive:false});
+        button.addEventListener('touchcancel',release,{passive:false});
+      });
       doc.documentElement.style.height='100%';
       doc.body.style.minHeight='100svh';
     }catch(error){
