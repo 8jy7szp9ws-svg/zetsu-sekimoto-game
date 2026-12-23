@@ -138,6 +138,34 @@ body{overflow:hidden}
           .game>div[style*="background:#091a32"]{grid-column:1;grid-row:4;padding:5px 8px!important}
           .meta,.hint{display:none}
         }
+        
+        /* Hide only the duplicate cast name and cast gauge; retain LB/BURST/mitigation HUDs. */
+        .enemy-cast>.enemy-cast-title:first-child,
+        #bossCastName,#bossCastNote,
+        .enemy-cast .cast-track:has(#bossCastFill){display:none!important}
+        /* Prevent iOS long-press selection/copy UI on touch controls. */
+        .controls,.controls button,.skillbar,.skillbar button{
+          -webkit-user-select:none!important;user-select:none!important;
+          -webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent;
+          touch-action:none;
+        }
+        @media(max-width:680px){
+          /* Put the playfield and controls before secondary cooldown information. */
+          .stage-row{display:contents!important}
+          .game{display:flex;flex-direction:column;gap:6px}
+          .hud{order:0}
+          .stage{order:1;width:min(100%,340px)!important;max-width:340px;align-self:center}
+          .controls{order:2;width:100%;margin-top:0}
+          .skillbar{order:3}
+          .enemy-cast{order:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}
+          .enemy-cast>.enemy-cast-title:not(:first-child){font-size:9px}
+          .enemy-cast .cast-note{font-size:9px}
+          .enemy-cast .cast-track{height:8px}
+          .controls button{min-height:54px;padding:5px 3px}
+          .game>div[style*="background:#091a32"]{order:5}
+          .meta{order:6}.hint{order:7}
+        }
+
         @media(prefers-reduced-motion:reduce){
           *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
         }
@@ -167,12 +195,15 @@ body{overflow:hidden}
           event.preventDefault();
           Array.from(event.changedTouches).forEach(touch=>pointer('pointerup',touch));
         };
+        button.addEventListener('touchmove',event=>event.preventDefault(),{passive:false});
         button.addEventListener('touchend',release,{passive:false});
         button.addEventListener('touchcancel',event=>{
           event.preventDefault();
           Array.from(event.changedTouches).forEach(touch=>pointer('pointercancel',touch));
         },{passive:false});
       });
+      doc.addEventListener('selectstart',event=>{if(event.target.closest&&event.target.closest('.controls,.skillbar'))event.preventDefault()},true);
+      doc.addEventListener('contextmenu',event=>{if(event.target.closest&&event.target.closest('.controls,.skillbar'))event.preventDefault()},true);
       doc.documentElement.style.height='100%';
       doc.body.style.minHeight='100svh';
     }catch(error){
