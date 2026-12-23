@@ -144,24 +144,34 @@ body{overflow:hidden}
       `;
       doc.head.appendChild(style);
 
-      // iOS Safari can drop pointer events on controls inside an iframe.
-      // Keep the same key-state logic, but provide a native touch-event fallback.
-      const touchControls={left:'left',right:'right',fire:'fire',skill1:'skill1',skill2:'skill2',skill3:'skill3'};
-      Object.entries(touchControls).forEach(([id,key])=>{
+      // iOS Safari may not reliably deliver pointer events to controls inside an iframe.
+      // Translate native touch events into the pointer events already handled by the game.
+      const touchControls=['left','right','fire','skill1','skill2','skill3'];
+      touchControls.forEach(id=>{
         const button=doc.getElementById(id);
         if(!button)return;
         button.style.touchAction='none';
+        const pointer=(type,touch)=>{
+          if(typeof doc.defaultView.PointerEvent!=='function')return;
+          button.dispatchEvent(new doc.defaultView.PointerEvent(type,{
+            bubbles:true,cancelable:true,pointerId:touch.identifier+2,
+            pointerType:'touch',isPrimary:true,clientX:touch.clientX,
+            clientY:touch.clientY,button:0,buttons:type==='pointerup'?0:1
+          }));
+        };
         button.addEventListener('touchstart',event=>{
           event.preventDefault();
-          if(doc.defaultView.mode==='title')return;
-          doc.defaultView.keys[key]=true;
+          Array.from(event.changedTouches).forEach(touch=>pointer('pointerdown',touch));
         },{passive:false});
         const release=event=>{
           event.preventDefault();
-          if(doc.defaultView.keys)doc.defaultView.keys[key]=false;
+          Array.from(event.changedTouches).forEach(touch=>pointer('pointerup',touch));
         };
         button.addEventListener('touchend',release,{passive:false});
-        button.addEventListener('touchcancel',release,{passive:false});
+        button.addEventListener('touchcancel',event=>{
+          event.preventDefault();
+          Array.from(event.changedTouches).forEach(touch=>pointer('pointercancel',touch));
+        },{passive:false});
       });
       doc.documentElement.style.height='100%';
       doc.body.style.minHeight='100svh';
