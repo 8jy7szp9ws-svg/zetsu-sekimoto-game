@@ -218,6 +218,21 @@ body{overflow:hidden}
           *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
         }
       `;
+      style.textContent += String.raw`
+        /* Keep the clear-count badge away from the title-screen input buttons. */
+        .overlay:not(.clear-screen) .crown-display{
+          top:auto!important;right:8px!important;bottom:8px!important;
+          transform:none!important;width:auto!important;max-width:112px;
+          max-height:44px;flex-direction:row;gap:5px;padding:4px 7px;
+          overflow:hidden;
+        }
+        .overlay:not(.clear-screen) .crown-title{font-size:9px}
+        .overlay:not(.clear-screen) .crown-icons{font-size:14px;flex-wrap:nowrap}
+        .overlay:not(.clear-screen) .crown-count{font-size:11px;white-space:nowrap}
+        @media(max-width:680px){
+          .overlay:not(.clear-screen) .crown-display{right:5px!important;bottom:5px!important;max-width:100px}
+        }
+      `;
       doc.head.appendChild(style);
 
       // iOS Safari may not reliably deliver pointer events to controls inside an iframe.
