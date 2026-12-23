@@ -69,6 +69,32 @@ body{overflow:hidden}
       gamepadPatch.textContent = "pollGamepad=function(){keys.skill1=false;keys.skill2=false;keys.skill3=false;if(controlMode!=='gamepad'||mode!=='play'||!navigator.getGamepads)return;const pads=navigator.getGamepads();let pad=null;for(let i=0;i<pads.length;i++){if(pads[i]&&pads[i].connected){pad=pads[i];break}}if(!pad){keys.left=false;keys.right=false;keys.skill1=false;keys.skill2=false;keys.skill3=false;gamepadPrevButtons=[];return}const cfg=window.__zetsuGetBindings();const held=i=>!!pad.buttons[i]?.pressed;const edge=i=>held(i)&&!gamepadPrevButtons[i];const axis=pad.axes[0]||0;keys.left=axis<-.35||held(14);keys.right=axis>.35||held(15);keys.skill1=false;keys.skill2=false;keys.skill3=false;if(edge(cfg.lb))activateLB();if(edge(cfg.burst))activateBurst();if(edge(cfg.mitigation))activateMitigation();gamepadPrevButtons=pad.buttons.map(b=>!!b.pressed)};";
       doc.body.appendChild(gamepadPatch);
 
+      // Double the damage of every damaging boss special while preserving normal-shot damage.
+      const specialDamagePatch=doc.createElement('script');
+      specialDamagePatch.textContent=`
+        const __zetsuSpawnTechnique=spawnCurrentTechnique;
+        spawnCurrentTechnique=function(t){
+          const badStart=bad.length,aoeStart=aoes.length,beamStart=enemyBeams.length,lifeBefore=lives;
+          __zetsuSpawnTechnique(t);
+          for(let i=badStart;i<bad.length;i++)bad[i].zetsuSpecial=true;
+          for(let i=aoeStart;i<aoes.length;i++)aoes[i].zetsuSpecial=true;
+          for(let i=beamStart;i<enemyBeams.length;i++)enemyBeams[i].zetsuSpecial=true;
+          if((stage===4&&t===3)||(stage===5&&t===3)){
+            lives=Math.max(0,lifeBefore-60000*(elapsed<mitigationBuffUntil?0.5:1));
+            if(lives<=0){hud();finish(false)}else hud();
+          }
+        };
+        let __zetsuLoopSource=loop.toString();
+        __zetsuLoopSource=__zetsuLoopSource.replaceAll('!playerHit(30000)','!playerHit(a.zetsuSpecial?60000:30000)');
+        const __zetsuBeamHit='!playerHit(a.zetsuSpecial?60000:30000)';
+        const __zetsuBeamIndex=__zetsuLoopSource.indexOf(__zetsuBeamHit,__zetsuLoopSource.indexOf('enemyBeams.length'));
+        if(__zetsuBeamIndex>=0)__zetsuLoopSource=__zetsuLoopSource.slice(0,__zetsuBeamIndex)+'!playerHit(b.zetsuSpecial?60000:30000)'+__zetsuLoopSource.slice(__zetsuBeamIndex+__zetsuBeamHit.length);
+        __zetsuLoopSource=__zetsuLoopSource.replace('lives-=30000*(elapsed<mitigationBuffUntil?0.5:1)','lives-=(b.zetsuSpecial||(stage===4&&elapsed<cloneUntil)?60000:30000)*(elapsed<mitigationBuffUntil?0.5:1)');
+        loop=eval('('+__zetsuLoopSource+')');
+      `;
+      doc.body.appendChild(specialDamagePatch);
+
+
       doc.documentElement.style.background='#071326';
       const style=doc.createElement('style');
       style.id='responsive-layout';
