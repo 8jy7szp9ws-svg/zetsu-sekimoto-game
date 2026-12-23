@@ -233,6 +233,14 @@ body{overflow:hidden}
           .overlay:not(.clear-screen) .crown-display{right:5px!important;bottom:5px!important;max-width:100px}
         }
       `;
+
+      style.textContent += `
+        /* Reuse the former skill-button row for the three special-action touch buttons. */
+        .game>#touchSpecials{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;margin:0;grid-column:1;grid-row:3;}
+        .game>#touchSpecials button{min-width:0;min-height:62px;padding:9px 6px;font-size:clamp(13px,1.2vw,18px);}
+        @media(max-width:680px){.game>#touchSpecials{order:3;width:100%;grid-column:auto;grid-row:auto;}}
+        @media(max-width:950px) and (max-height:560px) and (orientation:landscape){.game>#touchSpecials{grid-column:2;grid-row:3/5;grid-template-columns:1fr;}}
+      `;
       doc.head.appendChild(style);
 
       // iOS Safari may not reliably deliver pointer events to controls inside an iframe.
