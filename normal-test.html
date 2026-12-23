@@ -26,25 +26,54 @@ body{overflow:hidden}
       const viewport=doc.querySelector('meta[name="viewport"]');
       if(viewport)viewport.content='width=device-width,initial-scale=1,viewport-fit=cover';
 
-      // Replace the controller choice with a dedicated touchscreen mode.
-      const modeButton=doc.getElementById('modeGamepad');
-      if(modeButton){
-        modeButton.id='modeTouch';
-        modeButton.textContent='📱 スマホ';
-        modeButton.onclick=()=>doc.defaultView.setControlMode('touch');
-        const originalRefresh=doc.defaultView.refreshControlModeUI;
-        if(typeof originalRefresh==='function'){
-          doc.defaultView.refreshControlModeUI=function(){
-            originalRefresh();
-            modeButton.classList.toggle('selected',doc.defaultView.localStorage.getItem('zetsuControlMode')==='touch');
-          };
-        }
-        if(doc.defaultView.localStorage.getItem('zetsuControlMode')==='gamepad'){
-          doc.defaultView.setControlMode('touch');
-        }else{
-          doc.defaultView.refreshControlModeUI();
-        }
-      }
+      // Keep the two intended input modes and expose control settings on the title screen.
+      const keyboardButton=doc.getElementById('modeKeyboard');
+      if(keyboardButton)keyboardButton.textContent='⌨ キーボード／📱 スマホ';
+      const gamepadButton=doc.getElementById('modeGamepad');
+      if(gamepadButton)gamepadButton.textContent='🎮 コントローラー';
+      const view=doc.defaultView;
+      const defaults={lb:3,burst:2,mitigation:0,skill1:1,skill2:4,skill3:5};
+      const labels={lb:'LB',burst:'バースト',mitigation:'軽減',skill1:'強攻撃 1',skill2:'強攻撃 2',skill3:'強攻撃 3'};
+      const buttonNames=['A / ×','B / ○','X / □','Y / △','LB / L1','RB / R1','LT / L2','RT / R2','Back / Share','Start / Options','左スティック押込','右スティック押込','十字上','十字下','十字左','十字右'];
+      let bindings={...defaults};
+      try{const saved=JSON.parse(view.localStorage.getItem('zetsuControlBindings')||'{}');bindings={...defaults,...saved};}catch(e){}
+      const settingsStyle=doc.createElement('style');
+      settingsStyle.textContent='#inputModeSwitch{flex-wrap:wrap}#openControlSettings{display:block;margin:8px auto 0;padding:10px 18px;border:1px solid #55e8dd;border-radius:10px;background:#102b49;color:#eafaff;font-weight:700}#controlSettings{position:fixed;z-index:99999;inset:0;background:#020914eF;display:none;align-items:center;justify-content:center;padding:16px}#controlSettings.open{display:flex}#controlSettings .settings-card{width:min(100%,520px);max-height:90svh;overflow:auto;background:#0b1d35;border:1px solid #37617e;border-radius:16px;padding:18px;color:#f3f8ff;box-shadow:0 18px 60px #000b}#controlSettings h2{margin:0 0 8px;font-size:22px}#controlSettings p{font-size:13px;line-height:1.5;color:#b8c9dd}#controlSettings .mapping{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;align-items:center;margin:9px 0}#controlSettings select{width:100%;min-width:0;padding:9px;border-radius:8px;background:#142d4a;color:white;border:1px solid #55718d}#controlSettings .settings-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}#controlSettings button{padding:10px 14px;border-radius:9px;border:1px solid #4d718e;background:#17395b;color:white;font-weight:700}#touchSpecials{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:min(100%,520px);margin:0 auto}#touchSpecials button{min-height:52px;border:1px solid #4f9da9;border-radius:10px;background:#12324b;color:#eaffff;font-weight:800;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none} @media(max-width:680px){#touchSpecials{display:grid}}';
+      doc.head.appendChild(settingsStyle);
+      const modeBox=doc.getElementById('inputModeSwitch');
+      const openSettings=doc.createElement('button');openSettings.id='openControlSettings';openSettings.type='button';openSettings.textContent='⚙ 操作設定';
+      if(modeBox)modeBox.insertAdjacentElement('afterend',openSettings);
+      const modal=doc.createElement('div');modal.id='controlSettings';
+      const card=doc.createElement('div');card.className='settings-card';
+      const heading=doc.createElement('h2');heading.textContent='操作設定';card.appendChild(heading);
+      const note=doc.createElement('p');note.textContent='各アクションに割り当てるゲームパッドのボタンを選択できます。初期設定は Xbox／PlayStation 共通の標準配置です。';card.appendChild(note);
+      const rows={};
+      Object.keys(labels).forEach(key=>{const row=doc.createElement('label');row.className='mapping';const name=doc.createElement('span');name.textContent=labels[key];const select=doc.createElement('select');select.dataset.action=key;buttonNames.forEach((nameText,index)=>{const option=doc.createElement('option');option.value=String(index);option.textContent=nameText;select.appendChild(option)});select.value=String(bindings[key]);row.append(name,select);card.appendChild(row);rows[key]=select;});
+      const warning=doc.createElement('p');warning.textContent='同じボタンを複数の機能に割り当てると、同時に発動する場合があります。';card.appendChild(warning);
+      const actions=doc.createElement('div');actions.className='settings-actions';
+      const reset=doc.createElement('button');reset.type='button';reset.textContent='初期設定に戻す';
+      const close=doc.createElement('button');close.type='button';close.textContent='閉じる';
+      const save=doc.createElement('button');save.type='button';save.textContent='保存';
+      actions.append(reset,close,save);card.appendChild(actions);modal.appendChild(card);doc.body.appendChild(modal);
+      const showSettings=()=>{Object.keys(rows).forEach(k=>rows[k].value=String(bindings[k]));modal.classList.add('open')};
+      const hideSettings=()=>modal.classList.remove('open');
+      openSettings.addEventListener('click',showSettings);close.addEventListener('click',hideSettings);modal.addEventListener('click',e=>{if(e.target===modal)hideSettings()});
+      reset.addEventListener('click',()=>{bindings={...defaults};Object.keys(rows).forEach(k=>rows[k].value=String(bindings[k]))});
+      save.addEventListener('click',()=>{Object.keys(rows).forEach(k=>bindings[k]=Number(rows[k].value));try{view.localStorage.setItem('zetsuControlBindings',JSON.stringify(bindings));}catch(e){};hideSettings()});
+      const specials=doc.createElement('div');specials.id='touchSpecials';
+      [['lbTouch','LB', 'activateLB'],['burstTouch','バースト','activateBurst'],['mitigationTouch','軽減','activateMitigation']].forEach(([id,label,fn])=>{const b=doc.createElement('button');b.type='button';b.id=id;b.textContent=label;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(typeof view[fn]==='function')view[fn]()});b.addEventListener('contextmenu',e=>e.preventDefault());specials.appendChild(b)});
+      const controls=doc.querySelector('.controls');if(controls)controls.insertAdjacentElement('afterend',specials);
+      // Replace the legacy shoulder-trigger mapping with configurable standard button indices.
+      view.pollGamepad=function(){
+        if(view.controlMode!=='gamepad'||view.mode!=='play'||!view.navigator?.getGamepads)return;
+        const pads=view.navigator.getGamepads();let pad=null;for(let i=0;i<pads.length;i++){if(pads[i]&&pads[i].connected){pad=pads[i];break}}
+        if(!pad){view.keys.left=false;view.keys.right=false;view.keys.skill1=false;view.keys.skill2=false;view.keys.skill3=false;view.gamepadPrevButtons=[];return}
+        const held=i=>!!pad.buttons[i]?.pressed;const edge=i=>held(i)&&!view.gamepadPrevButtons[i];const axis=pad.axes[0]||0;
+        view.keys.left=axis<-.35||held(14);view.keys.right=axis>.35||held(15);
+        view.keys.skill1=edge(bindings.skill1);view.keys.skill2=edge(bindings.skill2);view.keys.skill3=edge(bindings.skill3);
+        if(edge(bindings.lb))view.activateLB();if(edge(bindings.burst))view.activateBurst();if(edge(bindings.mitigation))view.activateMitigation();
+        view.gamepadPrevButtons=pad.buttons.map(b=>!!b.pressed);
+      };
 
       doc.documentElement.style.background='#071326';
       const style=doc.createElement('style');
