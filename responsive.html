@@ -15,7 +15,7 @@ body{overflow:hidden}
 </style>
 </head>
 <body>
-<iframe id="game" src="normal-production.html" title="絶・もうひとつの関本" allow="autoplay; fullscreen"></iframe>
+<iframe id="game" src="normal-production-source.html" title="絶・もうひとつの関本" allow="autoplay; fullscreen"></iframe>
 <script>
 (()=>{
   const frame=document.getElementById('game');
@@ -176,7 +176,7 @@ body{overflow:hidden}
       doc.documentElement.style.height='100%';
       doc.body.style.minHeight='100svh';
     }catch(error){
-      document.body.innerHTML='<p style="color:white;padding:20px;font-family:system-ui,sans-serif">ゲーム画面を読み込めませんでした。<a style="color:#55e8dd" href="normal-production.html">元のゲームを開く</a></p>';
+      document.body.innerHTML='<p style="color:white;padding:20px;font-family:system-ui,sans-serif">ゲーム画面を読み込めませんでした。<a style="color:#55e8dd" href="normal-production-source.html">元のゲームを開く</a></p>';
     }
   },{once:true});
 })();
