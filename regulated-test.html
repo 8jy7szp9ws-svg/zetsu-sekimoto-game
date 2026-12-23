@@ -25,6 +25,27 @@ body{overflow:hidden}
       if(!doc||!doc.head||!doc.querySelector('.game'))throw new Error('Game document unavailable');
       const viewport=doc.querySelector('meta[name="viewport"]');
       if(viewport)viewport.content='width=device-width,initial-scale=1,viewport-fit=cover';
+
+      // Replace the controller choice with a dedicated touchscreen mode.
+      const modeButton=doc.getElementById('modeGamepad');
+      if(modeButton){
+        modeButton.id='modeTouch';
+        modeButton.textContent='📱 スマホ';
+        modeButton.onclick=()=>doc.defaultView.setControlMode('touch');
+        const originalRefresh=doc.defaultView.refreshControlModeUI;
+        if(typeof originalRefresh==='function'){
+          doc.defaultView.refreshControlModeUI=function(){
+            originalRefresh();
+            modeButton.classList.toggle('selected',doc.defaultView.localStorage.getItem('zetsuControlMode')==='touch');
+          };
+        }
+        if(doc.defaultView.localStorage.getItem('zetsuControlMode')==='gamepad'){
+          doc.defaultView.setControlMode('touch');
+        }else{
+          doc.defaultView.refreshControlModeUI();
+        }
+      }
+
       doc.documentElement.style.background='#071326';
       const style=doc.createElement('style');
       style.id='responsive-layout';
