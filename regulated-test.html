@@ -69,6 +69,26 @@ body{overflow:hidden}
       gamepadPatch.textContent = "pollGamepad=function(){keys.skill1=false;keys.skill2=false;keys.skill3=false;if(controlMode!=='gamepad'||mode!=='play'||!navigator.getGamepads)return;const pads=navigator.getGamepads();let pad=null;for(let i=0;i<pads.length;i++){if(pads[i]&&pads[i].connected){pad=pads[i];break}}if(!pad){keys.left=false;keys.right=false;keys.skill1=false;keys.skill2=false;keys.skill3=false;gamepadPrevButtons=[];return}const cfg=window.__zetsuGetBindings();const held=i=>!!pad.buttons[i]?.pressed;const edge=i=>held(i)&&!gamepadPrevButtons[i];const axis=pad.axes[0]||0;keys.left=axis<-.35||held(14);keys.right=axis>.35||held(15);keys.skill1=false;keys.skill2=false;keys.skill3=false;if(edge(cfg.lb))activateLB();if(edge(cfg.burst))activateBurst();if(edge(cfg.mitigation))activateMitigation();gamepadPrevButtons=pad.buttons.map(b=>!!b.pressed)};";
       doc.body.appendChild(gamepadPatch);
 
+      // Color only the two diagonal sword lanes in P5; leave P3 cross-beams unchanged.
+      const p5SwordColorPatch=doc.createElement('script');
+      p5SwordColorPatch.textContent=`
+        const __zetsuOriginalCrossBeams=createCrossBeams;
+        createCrossBeams=function(duration=1.6){
+          __zetsuOriginalCrossBeams(duration);
+          if(stage===5){
+            const recent=enemyBeams.slice(-6);
+            recent.forEach((b,i)=>{b.color=i%2===0?'#b565ff':'#ffe45e'});
+          }
+        };
+        let __zetsuDrawSource=draw.toString();
+        __zetsuDrawSource=__zetsuDrawSource.replace(
+          "ctx.strokeStyle='#ff3a68';ctx.shadowColor='#ff1744';",
+          "ctx.strokeStyle=b.color||'#ff3a68';ctx.shadowColor=b.color||'#ff1744';"
+        );
+        if(__zetsuDrawSource!==draw.toString())draw=eval('('+__zetsuDrawSource+')');
+      `;
+      doc.body.appendChild(p5SwordColorPatch);
+
       // Double the damage of every damaging boss special while preserving normal-shot damage.
       const specialDamagePatch=doc.createElement('script');
       specialDamagePatch.textContent=`
