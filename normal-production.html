@@ -131,6 +131,33 @@ body{overflow:hidden}
 
 
 
+      // Keep the game canvas and boss HP visible while paused; use the pause button as the resume control.
+      const usabilityPatch=doc.createElement('script');
+      usabilityPatch.textContent=`
+        pause=function(){
+          if(mode==='play'){
+            mode='pause';
+            refreshControlModeUI();
+            $('pause').textContent='▶ RESUME';
+          }else if(mode==='pause'){
+            mode='play';
+            refreshControlModeUI();
+            $('overlay').style.display='none';
+            $('pause').textContent='Ⅱ PAUSE';
+            last=0;
+            requestAnimationFrame(loop);
+          }
+        };
+        let __zetsuMovementSource=loop.toString();
+        const __zetsuOldBounds='if(boss.x>370||boss.x<110)boss.dir*=-1;';
+        const __zetsuNewBounds='if(boss.x>=355){boss.x=355;boss.dir=-1}else if(boss.x<=125){boss.x=125;boss.dir=1}';
+        if(__zetsuMovementSource.includes(__zetsuOldBounds)){
+          __zetsuMovementSource=__zetsuMovementSource.replace(__zetsuOldBounds,__zetsuNewBounds);
+          loop=eval('('+__zetsuMovementSource+')');
+        }
+      `;
+      doc.body.appendChild(usabilityPatch);
+
       doc.documentElement.style.background='#071326';
       const style=doc.createElement('style');
       style.id='responsive-layout';
