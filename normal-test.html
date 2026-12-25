@@ -352,6 +352,27 @@ body{overflow:hidden}
       // pauseButtonPositionPatch
       doc.head.appendChild(style);
 
+
+      // Place pause/resume directly beneath the battle timer, not over the arena or mitigation HUD.
+      const pauseButton=doc.getElementById('pause');
+      const battleTimerPanel=doc.querySelector('.hud .panel:nth-child(2)');
+      if(pauseButton&&battleTimerPanel)battleTimerPanel.appendChild(pauseButton);
+      const pausePlacementStyle=doc.createElement('style');
+      pausePlacementStyle.textContent=`
+        .hud .panel:nth-child(2) #pause{
+          position:static!important;display:block!important;
+          margin:6px auto 0!important;
+          width:auto!important;min-width:0!important;
+          padding:6px 12px!important;
+          font-size:clamp(12px,1.2vw,15px)!important;
+          line-height:1.2!important;
+          border-radius:8px!important;
+        }
+        .hud .panel:nth-child(2) #pause[hidden]{display:none!important}
+      `;
+      doc.head.appendChild(pausePlacementStyle);
+      // pauseUnderBattleTimePatch
+
       // iOS Safari may not reliably deliver pointer events to controls inside an iframe.
       // Translate native touch events into the pointer events already handled by the game.
       const touchControls=['left','right','fire','skill1','skill2','skill3'];
