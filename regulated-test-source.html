@@ -120,7 +120,7 @@ function loop(t){
       if(stage===1){
         if(phase===1){[-2,-1,0,1,2].forEach(k=>bad.push({x:boss.x,y:boss.y+62,vx:k*.85,vy:bulletSpeed}))}
         else if(phase===2){let dx=player.x-boss.x,dy=player.y-(boss.y+55),len=Math.hypot(dx,dy)||1;[-1,0,1].forEach(k=>bad.push({x:boss.x+k*13,y:boss.y+55,vx:dx/len*2.1+k*.65,vy:dy/len*2.1+bulletSpeed*.65}));if(frame%2===0)[-3,-2,-1,0,1,2,3].forEach(k=>bad.push({x:boss.x,y:boss.y+62,vx:k*.72,vy:bulletSpeed*.9}))}
-        else{[-3,-2,-1,0,1,2,3].forEach(k=>bad.push({x:boss.x,y:boss.y+62,vx:k*.9,vy:bulletSpeed}));let dx=player.x-boss.x,dy=player.y-(boss.y+55),len=Math.hypot(dx,dy)||1;[-.55,.55].forEach(k=>bad.push({x:boss.x,y:boss.y+55,vx:dx/len*3.1+k*1.1,vy:dy/len*3.1+1.5}))}
+        else{[-3,-2,-1,0,1,2,3].forEach(k=>bad.push({x:boss.x,y:boss.y+62,vx:k*.9,vy:4.0*(enraged?1.2:1)}));let dx=player.x-boss.x,dy=player.y-(boss.y+55),len=Math.hypot(dx,dy)||1;[-.55,.55].forEach(k=>bad.push({x:boss.x,y:boss.y+55,vx:dx/len*2.6+k*.9,vy:dy/len*2.6+1.25}))}
       }else if(stage===2){
         // Fast zigzag rain.
         for(let k=-2;k<=2;k++)bad.push({x:boss.x+k*15,y:boss.y+55,vx:k*1.35,vy:bulletSpeed*1.35,r:7});
