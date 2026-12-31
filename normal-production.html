@@ -90,20 +90,17 @@ body{overflow:hidden}
       `;
       doc.body.appendChild(p5SwordColorPatch);
 
-      // Double the damage of every damaging boss special while preserving normal-shot damage.
+      // Double fixed-damage boss specials; preserve normal shots and native percentage damage.
       const specialDamagePatch=doc.createElement('script');
       specialDamagePatch.textContent=`
         const __zetsuSpawnTechnique=spawnCurrentTechnique;
         spawnCurrentTechnique=function(t){
-          const badStart=bad.length,aoeStart=aoes.length,beamStart=enemyBeams.length,lifeBefore=lives;
+          const badStart=bad.length,aoeStart=aoes.length,beamStart=enemyBeams.length;
           __zetsuSpawnTechnique(t);
           for(let i=badStart;i<bad.length;i++)bad[i].zetsuSpecial=true;
           for(let i=aoeStart;i<aoes.length;i++)aoes[i].zetsuSpecial=true;
           for(let i=beamStart;i<enemyBeams.length;i++)enemyBeams[i].zetsuSpecial=true;
-          if((stage===4&&t===3)||(stage===5&&t===3)){
-            lives=Math.max(0,lifeBefore-60000*(elapsed<mitigationBuffUntil?0.5:1));
-            if(lives<=0){hud();finish(false)}else hud();
-          }
+          // P4/P5 technique 3 is handled by the original current-HP percentage logic.
         };
         let __zetsuLoopSource=loop.toString();
         const __zetsuAoeHit='!playerHit(30000)';
